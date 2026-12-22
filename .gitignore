@@ -1,0 +1,10 @@
+# Arquivos locais / temporários de editor e SO
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# Saídas locais de consultas / exports (evita subir dumps por engano)
+*.csv
+*.sql.bak
