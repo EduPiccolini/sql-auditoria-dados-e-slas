@@ -1,0 +1,41 @@
+name: Validar SQL (PostgreSQL)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  validar-sql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: portfolio_sql
+          POSTGRES_USER: tester
+          POSTGRES_PASSWORD: tester_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v7
+
+      - name: Instalar cliente psql
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Aplicar schema, seed e consultas
+        env:
+          PGPASSWORD: tester_password
+        run: |
+          psql -h localhost -U tester -d portfolio_sql -v ON_ERROR_STOP=1 -f schema/01_create_tables.sql
+          psql -h localhost -U tester -d portfolio_sql -v ON_ERROR_STOP=1 -f seed/02_insert_simulated_data.sql
+          psql -h localhost -U tester -d portfolio_sql -v ON_ERROR_STOP=1 -f queries/01_auditoria_consistencia.sql
+          psql -h localhost -U tester -d portfolio_sql -v ON_ERROR_STOP=1 -f queries/02_indicadores_sla_e_filas.sql
